@@ -10,7 +10,7 @@ use Laravel\Sanctum\HasApiTokens;
 class Comment extends Model
 {
     /** @use HasFactory<\Database\Factories\CommentFactory> */
-    use HasFactory,HasApiTokens,HasFactory;
+    use HasFactory;
 
     protected $table = 'comments';
     protected $fillable = ['task_id','user_id','body'];
@@ -18,4 +18,9 @@ class Comment extends Model
     public function task(): BelongsTo{
         return $this->belongsTo(Task::class);
     }
+
+    public function user(): BelongsTo{
+        return $this->belongsTo(User::class);
+    }
+
 }

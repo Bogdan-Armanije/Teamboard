@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('project_id')->constrained('projects')->cascadeOnDelete();
-            $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('assigned_to')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->NullOnDelete();
+            $table->foreignId('assigned_to')->nullable()->constrained('users')->NullOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('status')->default(\App\TaskStatus::Todo->value);
-            $table->string('priority')->default(\App\TaskPriority::Low);
+            $table->string('status')->default(\App\Enum\TaskStatus::Todo->value);
+            $table->string('priority')->default(\App\Enum\TaskPriority::Low->value);
             $table->date('due_date')->nullable();
             $table->timestamps();
         });
