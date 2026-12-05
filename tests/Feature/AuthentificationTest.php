@@ -1,0 +1,73 @@
+<?php
+
+it('register a user', function () {
+   $response = $this->postJson('/api/register', [
+       'email' => 'test@gmail.com',
+       'password' => 'password',
+       'password_confirmation' => 'password',
+       'name' => 'Test',
+   ]);
+
+   $response->assertJsonStructure(['user' => ['name','email','id']]);
+    $response->assertStatus(201);
+});
+
+it('login a user', function () {
+   $user = \App\Models\User::factory()->create();
+   $response = $this->actingAs($user)->postJson('/api/login',[
+       'email' => $user->email,
+       'password' => 'password',
+    ])->assertStatus(200);
+});
+
+it('logout a user', function () {
+    $user = \App\Models\User::factory()->create();
+    $token = $user->createToken('api')->plainTextToken;
+
+    $this->withToken($token)
+        ->postJson('/api/logout')
+        ->assertNoContent();
+
+});
+
+it('fails to register a user password', function () {
+    $response = $this->postJson('/api/register',[
+        'name' => 'Test',
+        'email' => 'post@gmail.com',
+        'password' => 'password',
+    ])->assertStatus(422);
+});
+
+it('fails to register a user email', function () {
+    $response = $this->postJson('/api/register',[
+        'name' => 'Test',
+        'email' => 'postgmail.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertStatus(422);
+});
+
+it('fails to register a user name', function () {
+   $response = $this->postJson('/api/register',[
+     'email' => 'post@gmail.com',
+     'password' => 'password',
+    'password_confirmation' => 'password',
+   ])->assertStatus(422);
+});
+
+it('fails to login a user password', function () {
+    $user = \App\Models\User::factory()->create();
+    $response = $this->postJson('/api/login',[
+        'email' => $user->email,
+        'password' => 'password1234',
+    ])->assertStatus(422);
+});
+
+it('fails to login a user email', function () {
+    $user = \App\Models\User::factory()->create();
+    $response = $this->postJson('/api/login',[
+        'email' => 'email',
+        'password' => $user->password,
+    ])->assertStatus(422);
+});
+
