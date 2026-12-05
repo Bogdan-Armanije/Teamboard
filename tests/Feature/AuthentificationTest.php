@@ -64,10 +64,14 @@ it('fails to login a user password', function () {
 });
 
 it('fails to login a user email', function () {
-    $user = \App\Models\User::factory()->create();
+    $user = \App\Models\User::factory()->create([
+        'name' => 'Test',
+        'email' => 'blanla@gmail.com',
+        'password' => 'password',
+    ]);
     $response = $this->postJson('/api/login',[
         'email' => 'email',
-        'password' => $user->password,
+        'password' => 'password',
     ])->assertStatus(422);
 });
 

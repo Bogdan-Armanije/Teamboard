@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\json;
 
 class AuthController extends Controller
@@ -29,14 +30,16 @@ class AuthController extends Controller
 
     public function login(Request $request){
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', 'exists:users'],
-            'password' => ['required', 'string', 'min:8','max:255'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string','max:255'],
         ]);
 
         $user = User::where('email', $request->email)->first();
 
         if(!$user ||  !\Hash::check($request->password, $user->password)){
-            return response()->json(['error' => 'login credentials are not good'],422);
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.'],
+            ]);
         }
 
         $token = $user->createToken('authToken')->plainTextToken;
