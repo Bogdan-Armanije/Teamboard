@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Laravel\Sanctum\HasApiTokens;
 
 class Task extends Model
 {
@@ -16,7 +15,7 @@ class Task extends Model
     use HasFactory;
 
     protected $table = 'tasks';
-    protected $fillable = ['title', 'status', 'description','priority','due_date','assigned_to'];
+    protected $fillable = ['title', 'status', 'description','priority','due_date','assigned_to','created_by'];
 
 
     public function project(): BelongsTo{
@@ -27,7 +26,7 @@ class Task extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function assigned(): BelongsTo{
+    public function assignee(): BelongsTo{
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
