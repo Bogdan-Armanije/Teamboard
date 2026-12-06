@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +22,7 @@ class AuthController extends Controller
        $token = $user->createToken('authToken')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => (new UserResource($user)),
             'access_token' => $token,
         ],201);
 
@@ -44,7 +45,7 @@ class AuthController extends Controller
 
         $token = $user->createToken('authToken')->plainTextToken;
         return response()->json([
-            'user' => $user,
+            'user' => (new UserResource($user)),
             'access_token' => $token,
         ]);
 

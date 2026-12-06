@@ -14,10 +14,17 @@ it('register a user', function () {
 
 it('login a user', function () {
    $user = \App\Models\User::factory()->create();
-   $response = $this->actingAs($user)->postJson('/api/login',[
+
+   $response = $this->postJson('/api/login',[
        'email' => $user->email,
        'password' => 'password',
-    ])->assertStatus(200);
+    ]);
+   $response->assertStatus(200)
+   ->assertJsonStructure([
+       'user' => ['name','email','id'],
+        'access_token',
+   ]);
+
 });
 
 it('logout a user', function () {
@@ -52,7 +59,7 @@ it('fails to register a user name', function () {
      'email' => 'post@gmail.com',
      'password' => 'password',
     'password_confirmation' => 'password',
-   ])->assertStatus(422);
+   ])->assertStatus(422)->assertJsonValidationErrors(['name']);
 });
 
 it('fails to login a user password', function () {
@@ -60,7 +67,7 @@ it('fails to login a user password', function () {
     $response = $this->postJson('/api/login',[
         'email' => $user->email,
         'password' => 'password1234',
-    ])->assertStatus(422);
+    ])->assertStatus(422)->assertJsonValidationErrors(['email']);
 });
 
 it('fails to login a user email', function () {
@@ -70,8 +77,8 @@ it('fails to login a user email', function () {
         'password' => 'password',
     ]);
     $response = $this->postJson('/api/login',[
-        'email' => 'email',
+        'email' => 'email@gmail.com',
         'password' => 'password',
-    ])->assertStatus(422);
+    ])->assertStatus(422)->assertJsonValidationErrors(['email']);
 });
 
