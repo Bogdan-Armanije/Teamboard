@@ -82,3 +82,12 @@ it('fails to login a user email', function () {
     ])->assertStatus(422)->assertJsonValidationErrors(['email']);
 });
 
+it('does not allow unautherized user to access me', function () {
+   $this->getJson('/api/me')->assertUnauthorized();
+});
+
+
+it('does not allow unautherized user to logout', function () {
+    $this->postJson('/api/logout')->assertUnauthorized();
+});
+
