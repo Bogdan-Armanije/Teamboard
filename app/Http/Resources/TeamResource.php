@@ -15,9 +15,9 @@ class TeamResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'owner_id' => $request->id,
-            'name' => $request->name,
-            'created_at' => $request->created_at,
+            'owner_id' => $this->id,
+            'name' => $this->name,
+            'created_at' => $this->created_at,
         ];
     }
 }

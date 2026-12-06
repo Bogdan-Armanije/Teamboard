@@ -52,12 +52,10 @@ class TeamController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'min:3'],
         ]);
-        $teamUpdated = DB::transaction(function () use ($request, $validated, $team) {
-            $team->update([
-                'name' => $validated['name'],
-                'updated_at' => now(),
-            ]);
-        });
+        $teamUpdated = Team::update([
+            'name' => $validated['name'],
+            'updated_at' => now(),
+        ]);
 
         return response()->json([
             'team' => new TeamResource($teamUpdated),

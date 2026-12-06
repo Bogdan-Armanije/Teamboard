@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,4 +15,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::get('/me', [UserController::class, 'me'])->middleware('auth:sanctum');
 
+Route::get('/teams', [TeamController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/teams', [TeamController::class, 'store'])->middleware('auth:sanctum');
+Route::get('/teams/{team}', [TeamController::class, 'show'])->middleware('auth:sanctum');
+Route::patch('/teams/{team}', [TeamController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/teams/{team}', [TeamController::class, 'destroy'])->middleware('auth:sanctum');
 

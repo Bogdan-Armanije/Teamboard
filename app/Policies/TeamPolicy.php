@@ -26,7 +26,7 @@ class TeamPolicy
 
     public function update(User $user, Team $team): bool
     {
-        return $team->users()->where('owner_id', $user->id)->exists();
+        return $team->owner_id === $user->id;
     }
 
     /**
@@ -34,7 +34,7 @@ class TeamPolicy
      */
     public function delete(User $user, Team $team): bool
     {
-        return $team->users()->where('owner_id', $user->id)->exists();
+        return $team->owner_id === $user->id;
     }
 
 
