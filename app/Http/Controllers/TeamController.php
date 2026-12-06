@@ -52,13 +52,10 @@ class TeamController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'min:3'],
         ]);
-        $teamUpdated = Team::update([
-            'name' => $validated['name'],
-            'updated_at' => now(),
-        ]);
+        $team->update($validated);
 
         return response()->json([
-            'team' => new TeamResource($teamUpdated),
+            'team' => new TeamResource($team),
         ])->setStatusCode(200);
     }
 
