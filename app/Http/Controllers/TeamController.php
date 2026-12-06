@@ -10,9 +10,13 @@ use Illuminate\Support\Facades\Gate;
 
 class TeamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // todo
+       $teams = $request->user()->teams()->get();
+
+        return response()->json([
+            'teams' => TeamResource::collection($teams),
+        ]);
     }
 
 
