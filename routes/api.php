@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,3 +22,4 @@ Route::get('/teams/{team}', [TeamController::class, 'show'])->middleware('auth:s
 Route::patch('/teams/{team}', [TeamController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/teams/{team}', [TeamController::class, 'destroy'])->middleware('auth:sanctum');
 
+Route::post('/teams/{team}/members',[TeamMemberController::class,'store'])->middleware('auth:sanctum');
