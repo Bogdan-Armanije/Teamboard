@@ -47,25 +47,6 @@ class TeamMemberController extends Controller
         ], 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Team $team)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Team $team)
-    {
-      //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Team $team,User $user)
     {
         Gate::authorize('deleteUser',[$team, $user]);
