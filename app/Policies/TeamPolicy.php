@@ -37,5 +37,10 @@ class TeamPolicy
         return $team->owner_id === $user->id;
     }
 
+    public function deleteUser(User $user, Team $team, User $member): bool
+    {
+        return $team->owner_id === $user->id || $user->id === $member->id;
+    }
+
 
 }

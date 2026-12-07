@@ -13,9 +13,14 @@ use Illuminate\Validation\ValidationException;
 class TeamMemberController extends Controller
 {
 
-    public function index()
+    public function index(Team $team)
     {
-        //
+        Gate::authorize('view', $team);
+        $users = $team->users()->get();
+
+        return response()->json([
+            'users' => UserResource::collection($users),
+        ]);
     }
 
 
@@ -61,8 +66,24 @@ class TeamMemberController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Team $team)
+    public function destroy(Team $team,User $user)
     {
-        //
+        Gate::authorize('deleteUser',[$team, $user]);
+        if( $team->owner_id === $user->id ){
+            throw ValidationException::withMessages([
+                'message' => "You can't delete owner"
+            ])->status(422);
+        }
+
+        if($team->users()->where('user_id', $user->id)->doesntExist()){
+            throw ValidationException::withMessages([
+                'message' => "User doesn't exist"
+            ])->status(404);
+        }
+
+        $team->users()->detach($user->id);
+
+        return response()->noContent();
     }
+
 }
