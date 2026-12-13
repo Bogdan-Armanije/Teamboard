@@ -21,7 +21,7 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        return $project->team()->where('user_id', $user->id)->exists();
+        return $project->team->users()->where('user_id', $user->id)->exists();
     }
 
     /**

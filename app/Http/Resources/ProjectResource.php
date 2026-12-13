@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class ProjectResrouce extends JsonResource
+class ProjectResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -15,10 +15,12 @@ class ProjectResrouce extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => $this->id,
             'team_id' => $this->team_id,
-            'created_by' => $this->id,
+            'created_by' => $this->created_by,
             'name' => $this->name,
-            'decription' => $this->description,
+            'description' => $this->description,
+            'created_at' => $this->created_at,
         ];
     }
 }

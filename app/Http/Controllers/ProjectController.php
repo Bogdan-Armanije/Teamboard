@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\ProjectResrouce;
+use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\Team;
-use Illuminate\Auth\Access\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ProjectController extends Controller
 {
@@ -23,11 +23,11 @@ class ProjectController extends Controller
      */
     public function store(Request $request, Team $team)
     {
-        Gate::authorize('create', $team);
+        Gate::authorize('view', $team);
 
         $validated = $request->validate([
             'name' => ['required','string','max:255','min:3'],
-            'description' => ['nullable','string','max:255'],
+            'description' => ['nullable','string','max:1000'],
         ]);
 
         $project = $team->projects()->create([
@@ -37,7 +37,7 @@ class ProjectController extends Controller
         ]);
 
         return response()->json([
-            'project' => new ProjectResrouce($project),
+            'project' => new ProjectResource($project),
         ],201);
 
     }
