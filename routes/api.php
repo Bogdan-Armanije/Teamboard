@@ -21,6 +21,7 @@ Route::post('/teams', [TeamController::class, 'store'])->middleware('auth:sanctu
 Route::get('/teams/{team}', [TeamController::class, 'show'])->middleware('auth:sanctum');
 Route::patch('/teams/{team}', [TeamController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/teams/{team}', [TeamController::class, 'destroy'])->middleware('auth:sanctum');
+Route::patch('/teams/{team}/owner', [TeamController::class, 'changeOwnership'])->middleware('auth:sanctum');
 
 Route::post('/teams/{team}/members',[TeamMemberController::class,'store'])->middleware('auth:sanctum');
 Route::get('/teams/{team}/members', [TeamMemberController::class, 'index'])->middleware('auth:sanctum');

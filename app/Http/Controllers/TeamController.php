@@ -7,6 +7,8 @@ use App\Models\Team;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
 
 class TeamController extends Controller
 {
@@ -73,4 +75,36 @@ class TeamController extends Controller
         });
         return response()->json([],204);
     }
+
+    public function changeOwnership(Request $request, Team $team)
+    {
+        Gate::authorize('update', $team);
+
+        $validated = $request->validate([
+            'user_id' => ['required', 'exists:users,id'],
+        ]);
+
+        $newOwnerId = $validated['user_id'];
+
+        if ($team->owner_id === $newOwnerId) {
+            throw ValidationException::withMessages([
+                'user_id' => ['This user is already the owner.'],
+            ]);
+        }
+
+        if (! $team->users()->where('user_id', $newOwnerId)->exists()) {
+            throw ValidationException::withMessages([
+                'user_id' => ['New owner must be a member of the team.'],
+            ]);
+        }
+
+        $team->update(['owner_id' => $newOwnerId]);
+
+        return response()->json([
+            'team' => new TeamResource($team),
+        ]);
+    }
+
+
+
 }
