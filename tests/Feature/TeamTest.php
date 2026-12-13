@@ -143,3 +143,61 @@ it('guest cannot delete team', function () {
     $team = Team::factory()->create();
     $this->deleteJson("/api/teams/{$team->id}")->assertUnauthorized();
 });
+
+it('changes ownership of team', function () {
+   $user= User::factory()->create();
+   $team= Team::factory()->create(['owner_id' => $user->id]);
+   $user2= User::factory()->create();
+   $team->users()->attach($user->id);
+   $team->users()->attach($user2->id);
+   Sanctum::actingAs($user);
+   $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user2->id])->assertOk();
+
+   assertDatabaseHas('teams', ['owner_id' => $user2->id]);
+
+});
+
+it('only owner can change ownership of team', function () {
+    $user= User::factory()->create();
+    $team= Team::factory()->create(['owner_id' => $user->id]);
+    $user2= User::factory()->create();
+    $team->users()->attach($user->id);
+    $team->users()->attach($user2->id);
+    Sanctum::actingAs($user2);
+    $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user2->id])->assertForbidden();
+
+    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+
+});
+
+it('can change ownership only if user is in team', function () {
+    $user= User::factory()->create();
+    $team= Team::factory()->create(['owner_id' => $user->id]);
+    $user2= User::factory()->create();
+    $team->users()->attach($user->id);
+    Sanctum::actingAs($user);
+    $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user2->id])->assertUnprocessable();
+
+    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+});
+
+it('can not give owner ownership of the same team', function () {
+    $user= User::factory()->create();
+    $team= Team::factory()->create(['owner_id' => $user->id]);
+    $team->users()->attach($user->id);
+    Sanctum::actingAs($user);
+    $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user->id])->assertUnprocessable();
+
+});
+
+it('must include user_id to change owner of the team', function () {
+    $user= User::factory()->create();
+    $team= Team::factory()->create(['owner_id' => $user->id]);
+    $user2= User::factory()->create();
+    $team->users()->attach($user->id);
+    $team->users()->attach($user2->id);
+    Sanctum::actingAs($user);
+    $this->patchJson("/api/teams/{$team->id}/owner")->assertUnprocessable();
+
+    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+});
