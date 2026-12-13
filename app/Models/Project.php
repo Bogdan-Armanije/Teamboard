@@ -13,7 +13,7 @@ class Project extends Model
     use HasFactory;
 
     protected $table = 'projects';
-    protected $fillable = ['description', 'name','created_by'];
+    protected $fillable = ['description', 'name', 'created_by'];
 
     public function creator() : BelongsTo{
         return $this->belongsTo(User::class, 'created_by');

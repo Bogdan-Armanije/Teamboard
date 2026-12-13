@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\UserController;
@@ -26,4 +27,7 @@ Route::patch('/teams/{team}/owner', [TeamController::class, 'changeOwnership'])-
 Route::post('/teams/{team}/members',[TeamMemberController::class,'store'])->middleware('auth:sanctum');
 Route::get('/teams/{team}/members', [TeamMemberController::class, 'index'])->middleware('auth:sanctum');
 Route::delete('teams/{team}/members/{user}', [TeamMemberController::class, 'destroy'])->middleware('auth:sanctum');
+
+Route::get('/teams/{team}/projects', [ProjectController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/teams/{team}/projects',[ProjectController::class,'store'])->middleware('auth:sanctum');
 

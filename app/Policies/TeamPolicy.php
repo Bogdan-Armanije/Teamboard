@@ -19,9 +19,9 @@ class TeamPolicy
         return $team->users()->where('user_id', $user->id)->exists();
     }
 
-    public function create(User $user): bool
+    public function create(User $user, Team $team): bool
     {
-        return true;
+        return $team->users()->where('user_id', $user->id)->exists();
     }
 
     public function update(User $user, Team $team): bool

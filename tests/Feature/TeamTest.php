@@ -166,7 +166,7 @@ it('only owner can change ownership of team', function () {
     Sanctum::actingAs($user2);
     $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user2->id])->assertForbidden();
 
-    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+    assertDatabaseHas('teams', ['owner_id' => $user->id]);
 
 });
 
@@ -178,7 +178,7 @@ it('can change ownership only if user is in team', function () {
     Sanctum::actingAs($user);
     $this->patchJson("/api/teams/{$team->id}/owner",['user_id'=>$user2->id])->assertUnprocessable();
 
-    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+    assertDatabaseHas('teams', ['owner_id' => $user->id]);
 });
 
 it('can not give owner ownership of the same team', function () {
@@ -199,5 +199,5 @@ it('must include user_id to change owner of the team', function () {
     Sanctum::actingAs($user);
     $this->patchJson("/api/teams/{$team->id}/owner")->assertUnprocessable();
 
-    AssertDatabaseHas('teams', ['owner_id' => $user->id]);
+    assertDatabaseHas('teams', ['owner_id' => $user->id]);
 });
