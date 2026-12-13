@@ -13,7 +13,7 @@ class Team extends Model
     /** @use HasFactory<\Database\Factories\TeamFactory> */
     use HasFactory;
     protected $table = 'teams';
-    protected $fillable = ['owner_id', 'name', 'updated_at', 'created_by', 'description'];
+    protected $fillable = ['owner_id', 'name'];
 
 
     public function owner() : BelongsTo{

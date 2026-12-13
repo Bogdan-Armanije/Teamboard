@@ -30,4 +30,7 @@ Route::delete('teams/{team}/members/{user}', [TeamMemberController::class, 'dest
 
 Route::get('/teams/{team}/projects', [ProjectController::class, 'index'])->middleware('auth:sanctum');
 Route::post('/teams/{team}/projects',[ProjectController::class,'store'])->middleware('auth:sanctum');
+Route::get('/projects/{project}', [ProjectController::class, 'show'])->middleware('auth:sanctum');
+Route::patch('/projects/{project}', [ProjectController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->middleware('auth:sanctum');
 
