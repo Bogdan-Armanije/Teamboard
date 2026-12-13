@@ -18,13 +18,9 @@ class ProjectPolicy
 
     public function update(User $user, Project $project): bool
     {
-        return $project->team->owner_id === $user->id ||
-            $project->creator() === $user->id;
+        return $project->team->owner_id === $user->id
+            || $project->created_by === $user->id;
     }
 
-    public function delete(User $user, Project $project): bool
-    {
-        return false;
-    }
 
 }

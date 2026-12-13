@@ -70,15 +70,13 @@ class ProjectController extends Controller
             'description' => ['nullable','string','max:1000'],
         ]);
 
-       $value = $project->update($validated);
+       $project->update($validated);
         return response()->json([
             'project' => new ProjectResource($project),
         ],200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function destroy(Project $project)
     {
         Gate::authorize('update',$project);
