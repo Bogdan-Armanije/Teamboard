@@ -158,6 +158,7 @@ it('only owner or creator can delete a project', function () {
     $team->users()->attach($user->id);
     actingAs($user);
 
+
     deleteJson("/api/projects/{$project->id}")->assertForbidden();
     assertDatabaseCount("projects", 1);
 });
