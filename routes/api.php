@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\UserController;
@@ -34,3 +35,8 @@ Route::get('/projects/{project}', [ProjectController::class, 'show'])->middlewar
 Route::patch('/projects/{project}', [ProjectController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->middleware('auth:sanctum');
 
+Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/projects/{project}/tasks',[TaskController::class,'store'])->middleware('auth:sanctum');
+Route::get('/tasks/{task}', [TaskController::class, 'show'])->middleware('auth:sanctum');
+Route::patch('/tasks/{task}', [TaskController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->middleware('auth:sanctum');

@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enum\TaskPriority;
+use App\Enum\TaskStatus;
+use App\Http\Resources\TaskResource;
+use App\Models\Project;
+use App\Models\Task;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+class TaskController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request, Project $project)
+    {
+        Gate::authorize('view', $project);
+        $response = $project->tasks()->get();
+        return response()->json(TaskResource::collection($response));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request, Project $project)
+    {
+        Gate::authorize('view', $project);
+        $validated = $request->validate([
+            'title' => ['required','string','max:255','min:3'],
+            'description' => ['nullable','string','max:255'],
+            'status' => ['nullable', Rule::enum(TaskStatus::class)],
+            'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+            'due_date' => ['nullable', 'date','after_or_equal:today'],
+            'assigned_to' => ['nullable','integer','exists:users,id'],
+        ]);
+
+       $task = $project->tasks()->create([
+            ...$validated,
+           'created_by' => auth()->user()->id,
+        ]);
+
+       return response()->json([
+           'task' => (new TaskResource($task)),
+       ],201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Task $task)
+    {
+        Gate::authorize('view', $task);
+        return response()->json([
+            'task' =>new TaskResource($task)
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Task $task)
+    {
+        Gate::authorize('update', $task);
+        $validated = $request->validate([
+           'title' => ['required','string','max:255','min:3'],
+           'description' => ['nullable','string','max:255'],
+           'status' => ['nullable', Rule::enum(TaskStatus::class)],
+           'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+           'due_date' => ['nullable', 'date','after_or_equal:today'],
+           'assigned_to' => ['nullable','integer','exists:users,id'],
+        ]);
+
+        $task->update($validated);
+        return response()->json([
+            'task' => new TaskResource($task)
+        ]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Task $task)
+    {
+        Gate::authorize('delete', $task);
+        $task->delete();
+        return response()->noContent();
+    }
+}
