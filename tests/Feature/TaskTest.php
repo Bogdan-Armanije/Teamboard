@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use function Pest\Laravel\actingAs;
@@ -14,7 +15,7 @@ it('user creates task', function () {
    actingAs($user);
    $project = Project::factory()->create(['team_id' => $team->id]);
 
-   $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test'])->assertCreated();
+   $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test'])->assertCreated();
 
    assertDatabaseHas('tasks', ['title'=>'Test','created_by' => $user->id]);
 });
@@ -25,7 +26,7 @@ it('only team users can create task', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
 
-    $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test'])->assertForbidden();
+    $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test'])->assertForbidden();
 
     assertDatabaseCount('tasks',0);
 });
@@ -37,7 +38,7 @@ it('task status must be from StatusEnum', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
 
-    $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test', 'status' => 'bla'])->assertUnprocessable();
+    $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test', 'status' => 'bla'])->assertUnprocessable();
     assertDatabaseCount('tasks',0);
 });
 
@@ -48,7 +49,7 @@ it('task priority must be from PriorityEnum', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
 
-    $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test', 'priority' => 'bla'])->assertUnprocessable();
+    $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test', 'priority' => 'bla'])->assertUnprocessable();
     assertDatabaseCount('tasks',0);
 });
 
@@ -60,7 +61,7 @@ it('assigned user must be in team', function () {
     $project = Project::factory()->create(['team_id' => $team->id]);
     $user2=User::factory()->create();
 
-    $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test', 'assigned_to' => $user2->id])->assertUnprocessable();
+    $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test', 'assigned_to' => $user2->id])->assertUnprocessable();
 });
 
 it('due date cannot be in past', function () {
@@ -70,7 +71,75 @@ it('due date cannot be in past', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
 
-    $this->postJson("api/projects/{$project->id}/tasks",['title' => 'Test', 'due_date' => Date::create(2020,12,12)])->assertUnprocessable();
+    $this->postJson("/api/projects/{$project->id}/tasks",['title' => 'Test', 'due_date' => Date::create(2020,12,12)])->assertUnprocessable();
     assertDatabaseCount('tasks',0);
 });
 
+it('user can see all tasks', function () {
+    $team = Team::factory()->create();
+    $user = User::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory(3)->create(['project_id' => $project->id]);
+
+    $this->getJson("/api/projects/{$project->id}/tasks")->assertOk()->assertJsonStructure(['tasks' => []])->assertJsonCount(3,'tasks');
+});
+
+it('user can see specific task', function () {
+    $team = Team::factory()->create();
+    $user = User::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id]);
+
+    $this->getJson("/api/tasks/{$task->id}")->assertOk()->assertJsonStructure(['task' => []])->assertJsonCount(1);
+});
+
+it('assignee can edit task', function () {
+    $team = Team::factory()->create();
+    $user = User::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user->id]);
+
+    $this->patchJson("/api/tasks/{$task->id}",['title' => 'Test'])->assertOk();
+    assertDatabaseHas('tasks', ['title'=>'Test','assigned_to'=>$user->id]);
+});
+
+it('unknown user is not allowed to edit task', function () {
+    $team = Team::factory()->create();
+    $user = User::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id]);
+
+    $this->patchJson("/api/tasks/{$task->id}",['title' => 'Test'])->assertForbidden();
+});
+
+it('owner can delete task', function () {
+    $user = User::factory()->create();
+    $team = Team::factory()->create(['owner_id' => $user->id]);
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id]);
+
+    $this->deleteJson("/api/tasks/{$task->id}")->assertNoContent();
+    assertDatabaseCount('tasks',0);
+});
+
+it('assignee cannot delete task', function () {
+    $user = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user->id]);
+
+    $this->deleteJson("/api/tasks/{$task->id}")->assertForbidden();
+    assertDatabaseCount('tasks',1);
+});
