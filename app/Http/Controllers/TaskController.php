@@ -35,8 +35,8 @@ class TaskController extends Controller
         $validated = $request->validate([
             'title' => ['required','string','max:255','min:3'],
             'description' => ['nullable','string','max:255'],
-            'status' => ['nullable', Rule::enum(TaskStatus::class)],
-            'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+            'status' => ['sometimes', Rule::enum(TaskStatus::class)],
+            'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
             'due_date' => ['nullable', 'date','after_or_equal:today'],
             'assigned_to' => ['nullable','integer','exists:users,id'],
         ]);
@@ -78,8 +78,8 @@ class TaskController extends Controller
         $validated = $request->validate([
            'title' => ['sometimes','required','string','max:255','min:3'],
            'description' => ['nullable','string','max:255'],
-           'status' => ['nullable', Rule::enum(TaskStatus::class)],
-           'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+           'status' => ['sometimes', Rule::enum(TaskStatus::class)],
+           'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
            'due_date' => ['nullable', 'date','after_or_equal:today'],
            'assigned_to' => ['nullable','integer','exists:users,id'],
         ]);
