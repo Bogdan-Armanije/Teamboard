@@ -10,6 +10,7 @@ use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
@@ -20,7 +21,9 @@ class TaskController extends Controller
     {
         Gate::authorize('view', $project);
         $response = $project->tasks()->get();
-        return response()->json(TaskResource::collection($response));
+        return response()->json([
+            'tasks' => TaskResource::collection($response)
+        ]);
     }
 
     /**
@@ -37,6 +40,13 @@ class TaskController extends Controller
             'due_date' => ['nullable', 'date','after_or_equal:today'],
             'assigned_to' => ['nullable','integer','exists:users,id'],
         ]);
+
+        if (isset($validated['assigned_to'])
+            && ! $project->team->users()->where('user_id', $validated['assigned_to'])->exists()) {
+            throw ValidationException::withMessages([
+                'assigned_to' => ['Assignee must be a member of the team.'],
+            ]);
+        }
 
        $task = $project->tasks()->create([
             ...$validated,
@@ -66,13 +76,20 @@ class TaskController extends Controller
     {
         Gate::authorize('update', $task);
         $validated = $request->validate([
-           'title' => ['required','string','max:255','min:3'],
+           'title' => ['sometimes','required','string','max:255','min:3'],
            'description' => ['nullable','string','max:255'],
            'status' => ['nullable', Rule::enum(TaskStatus::class)],
            'priority' => ['nullable', Rule::enum(TaskPriority::class)],
            'due_date' => ['nullable', 'date','after_or_equal:today'],
            'assigned_to' => ['nullable','integer','exists:users,id'],
         ]);
+
+        if (isset($validated['assigned_to'])
+            && ! $task->project->team->users()->where('user_id', $validated['assigned_to'])->exists()) {
+            throw ValidationException::withMessages([
+                'assigned_to' => ['Assignee must be a member of the team.'],
+            ]);
+        }
 
         $task->update($validated);
         return response()->json([

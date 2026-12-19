@@ -24,6 +24,7 @@ class TaskResource extends JsonResource
             'status' => $this->status,
             'priority' => $this->priority,
             'due_date' => $this->due_date,
+            'created_at' => $this->created_at,
         ];
     }
 }
