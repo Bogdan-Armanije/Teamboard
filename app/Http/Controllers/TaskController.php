@@ -34,7 +34,7 @@ class TaskController extends Controller
         Gate::authorize('view', $project);
         $validated = $request->validate([
             'title' => ['required','string','max:255','min:3'],
-            'description' => ['nullable','string','max:255'],
+            'description' => ['nullable','string','max:1000'],
             'status' => ['sometimes', Rule::enum(TaskStatus::class)],
             'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
             'due_date' => ['nullable', 'date','after_or_equal:today'],
@@ -77,7 +77,7 @@ class TaskController extends Controller
         Gate::authorize('update', $task);
         $validated = $request->validate([
            'title' => ['sometimes','required','string','max:255','min:3'],
-           'description' => ['nullable','string','max:255'],
+           'description' => ['nullable','string','max:1000'],
            'status' => ['sometimes', Rule::enum(TaskStatus::class)],
            'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
            'due_date' => ['nullable', 'date','after_or_equal:today'],

@@ -17,6 +17,10 @@ class Task extends Model
     protected $table = 'tasks';
     protected $fillable = ['title', 'status', 'description','priority','due_date','assigned_to','created_by'];
 
+    protected $attributes = [
+        'status' => 'todo',
+        'priority' => 'low',
+    ];
 
     public function project(): BelongsTo{
         return $this->belongsTo(Project::class);
