@@ -83,7 +83,7 @@ it('user can see all tasks', function () {
     $project = Project::factory()->create(['team_id' => $team->id]);
     $task = Task::factory(3)->create(['project_id' => $project->id]);
 
-    $this->getJson("/api/projects/{$project->id}/tasks")->assertOk()->assertJsonStructure(['tasks' => []])->assertJsonCount(3,'tasks');
+    $this->getJson("/api/projects/{$project->id}/tasks")->assertOk()->assertJsonStructure(['data' => []])->assertJsonCount(3,'data');
 });
 
 it('user can see specific task', function () {

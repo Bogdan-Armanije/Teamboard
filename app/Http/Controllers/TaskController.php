@@ -14,9 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request, Project $project)
     {
         Gate::authorize('view', $project);
@@ -29,6 +27,7 @@ class TaskController extends Controller
                 'created_at', '-created_at',
                 'title', '-title',
             ])],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
         $response = $project->tasks()
@@ -43,17 +42,14 @@ class TaskController extends Controller
                 $column = ltrim($sort, '-');
 
                 $query->orderBy($column, $direction);
-            })->get();
+            })
+            ->paginate($request->integer('per_page', 20))
+            ->withQueryString();
 
 
-        return response()->json([
-            'tasks' => TaskResource::collection($response)
-        ]);
+        return TaskResource::collection($response);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request, Project $project)
     {
         Gate::authorize('view', $project);
@@ -83,9 +79,7 @@ class TaskController extends Controller
        ],201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Task $task)
     {
         Gate::authorize('view', $task);
@@ -94,9 +88,7 @@ class TaskController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+
     public function update(Request $request, Task $task)
     {
         Gate::authorize('update', $task);
@@ -122,9 +114,6 @@ class TaskController extends Controller
         ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Task $task)
     {
         Gate::authorize('delete', $task);
