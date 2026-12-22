@@ -46,5 +46,5 @@ Route::get('/me/tasks', [TaskController::class, 'myTasks'])->middleware('auth:sa
 
 Route::get('/tasks/{task}/comments', [CommentController::class, 'index'])->middleware('auth:sanctum');
 Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])->middleware('auth:sanctum');
-Route::patch('{comments}/comment', [CommentController::class, 'update'])->middleware('auth:sanctum');
-Route::delete('{comments}/comment', [CommentController::class, 'destroy'])->middleware('auth:sanctum');
+Route::patch('/comments/{comment}', [CommentController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth:sanctum');

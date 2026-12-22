@@ -16,10 +16,10 @@ class CommentController extends Controller
     public function index(Request $request, Task $task)
     {
         Gate::authorize('view', $task);
-        $response = $request->user()->tasks()->comments()->where('task_id', $task->id)->get();
-        return response()->json([
-            'comments' => $response,
-        ]);
+        $response = $task->comments()->with('user')->oldest()->get();
+
+        return CommentResource::collection($response);
+
     }
 
     /**
@@ -35,7 +35,7 @@ class CommentController extends Controller
             ...$validate,
             'user_id' => $request->user()->id,
         ]);
-        $comment->load('task');
+        $comment->load('user');
 
         return response()->json([
             'comment' => new CommentResource($comment),
@@ -48,7 +48,15 @@ class CommentController extends Controller
      */
     public function update(Request $request, Comment $comment)
     {
-        //
+        Gate::authorize('update', $comment);
+        $validate = $request->validate([
+            'body' => ['sometimes', 'string', 'max:1000','min:1'],
+        ]);
+        $comment->update($validate);
+
+        return response()->json([
+            'comment' => new CommentResource($comment),
+        ]);
     }
 
     /**
@@ -56,6 +64,8 @@ class CommentController extends Controller
      */
     public function destroy(Comment $comment)
     {
-        //
+        Gate::authorize('delete', $comment);
+        $comment->delete();
+        return response()->noContent();
     }
 }
