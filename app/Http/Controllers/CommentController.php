@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request, Task $task)
     {
         Gate::authorize('view', $task);
@@ -22,9 +20,7 @@ class CommentController extends Controller
 
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function store(Request $request, Task $task)
     {
         Gate::authorize('view', $task);
@@ -43,25 +39,21 @@ class CommentController extends Controller
     }
 
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Comment $comment)
     {
         Gate::authorize('update', $comment);
         $validate = $request->validate([
-            'body' => ['sometimes', 'string', 'max:1000','min:1'],
+            'body' => ['required', 'string', 'max:1000','min:1'],
         ]);
         $comment->update($validate);
+        $comment->load('user');
 
         return response()->json([
             'comment' => new CommentResource($comment),
         ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function destroy(Comment $comment)
     {
         Gate::authorize('delete', $comment);
