@@ -7,6 +7,7 @@ use App\Enum\TaskStatus;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -15,34 +16,30 @@ use Illuminate\Validation\ValidationException;
 class TaskController extends Controller
 {
 
-    public function index(Request $request, Project $project)
+
+
+    private function filterRules(): array
     {
-        Gate::authorize('view', $project);
-        // for filtering
-        $request->validate([
+        return [
             'status' => ['sometimes', Rule::enum(TaskStatus::class)],
-            'priority' =>[ 'sometimes', Rule::enum(TaskPriority::class)],
+            'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
             'sort' => ['sometimes', Rule::in([
                 'due_date', '-due_date',
                 'created_at', '-created_at',
                 'title', '-title',
             ])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
+        ];
+    }
+
+    public function index(Request $request, Project $project)
+    {
+        Gate::authorize('view', $project);
+
+       $filters = $request->validate($this->filterRules());
 
         $response = $project->tasks()
-            ->when($request->query('status'), function ($query, $status) {
-                    return $query->where('status', $status);
-            })
-            ->when($request->query('priority'), function ($query, $priority) {
-                return $query->where('priority', $priority);
-            })
-            ->when($request->query('sort'), function ($query, $sort) {
-                $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
-                $column = ltrim($sort, '-');
-
-                $query->orderBy($column, $direction);
-            })
+            ->filter($filters)
             ->paginate($request->integer('per_page', 20))
             ->withQueryString();
 
@@ -120,4 +117,16 @@ class TaskController extends Controller
         $task->delete();
         return response()->noContent();
     }
+
+    public function myTasks(Request $request){
+        $filters = $request->validate($this->filterRules());
+
+        $pok = $request->user()->assignedTasks()
+            ->filter($filters)
+            ->paginate($request->integer('per_page', 20))
+            ->withQueryString();
+
+        return TaskResource::collection($pok);
+    }
+
 }

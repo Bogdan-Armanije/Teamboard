@@ -40,3 +40,4 @@ Route::post('/projects/{project}/tasks',[TaskController::class,'store'])->middle
 Route::get('/tasks/{task}', [TaskController::class, 'show'])->middleware('auth:sanctum');
 Route::patch('/tasks/{task}', [TaskController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->middleware('auth:sanctum');
+Route::get('/me/tasks', [TaskController::class, 'myTasks'])->middleware('auth:sanctum');
