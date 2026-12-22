@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
@@ -42,3 +43,8 @@ Route::patch('/tasks/{task}', [TaskController::class, 'update'])->middleware('au
 Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->middleware('auth:sanctum');
 
 Route::get('/me/tasks', [TaskController::class, 'myTasks'])->middleware('auth:sanctum');
+
+Route::get('/tasks/{task}/comments', [CommentController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])->middleware('auth:sanctum');
+Route::patch('{comments}/comment', [CommentController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('{comments}/comment', [CommentController::class, 'destroy'])->middleware('auth:sanctum');
