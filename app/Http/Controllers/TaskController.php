@@ -7,7 +7,6 @@ use App\Enum\TaskStatus;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -15,8 +14,6 @@ use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
-
-
 
     private function filterRules(): array
     {

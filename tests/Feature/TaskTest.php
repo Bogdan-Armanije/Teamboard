@@ -1,5 +1,6 @@
 <?php
 
+use App\Enum\TaskPriority;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
@@ -163,4 +164,42 @@ it('assignee cannot delete task', function () {
 
     $this->deleteJson("/api/tasks/{$task->id}")->assertForbidden();
     assertDatabaseCount('tasks',1);
+});
+
+it('me only shows my tasks', function () {
+   $user = User::factory()->create();
+   $team = Team::factory()->create();
+   $team->users()->attach($user);
+   actingAs($user);
+   $user2 = User::factory()->create();
+   $project = Project::factory()->create(['team_id' => $team->id]);
+   Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user->id]);
+   Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user->id]);
+   Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user2->id]);
+
+   $this->getJson("/api/me/tasks")->assertOk()->assertJsonStructure(['data' => []])->assertJsonCount(2, "data");
+});
+
+it('me filtering works', function () {
+   $user = User::factory()->create();
+   $team = Team::factory()->create();
+   $team->users()->attach($user);
+   actingAs($user);
+   $project = Project::factory()->create(['team_id' => $team->id]);
+   Task::factory()->create(['project_id' => $project->id, 'priority' => 'low', 'assigned_to' => $user->id ]);
+   Task::factory()->create(['project_id' => $project->id, 'priority' => 'high', 'assigned_to' => $user->id ]);
+
+   $this->getJson("/api/me/tasks?priority=low")->assertOk()->assertJsonStructure(['data' => []])->assertJsonCount(1,'data');
+});
+
+it('filtering does validation', function () {
+    $user = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    Task::factory()->create(['project_id' => $project->id, 'priority' => 'low', 'assigned_to' => $user->id ]);
+    Task::factory()->create(['project_id' => $project->id, 'priority' => 'high', 'assigned_to' => $user->id ]);
+
+    $this->getJson("/api/me/tasks?priority=bla")->assertUnprocessable()->assertJsonValidationErrors('priority');
 });
