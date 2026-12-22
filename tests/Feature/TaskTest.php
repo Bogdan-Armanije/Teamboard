@@ -94,7 +94,7 @@ it('user can see specific task', function () {
     $project = Project::factory()->create(['team_id' => $team->id]);
     $task = Task::factory()->create(['project_id' => $project->id]);
 
-    $this->getJson("/api/tasks/{$task->id}")->assertOk()->assertJsonStructure(['task' => []])->assertJsonCount(1);
+    $this->getJson("/api/tasks/{$task->id}")->assertOk()->assertJsonStructure(['task' => []])->assertJsonPath('task.id', $task->id)->assertJsonCount(1);
 });
 
 it('assignee can edit task', function () {
@@ -103,10 +103,19 @@ it('assignee can edit task', function () {
     $team->users()->attach($user);
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
-    $task = Task::factory()->create(['project_id' => $project->id,'assigned_to' => $user->id]);
+    $task = Task::factory()->create([
+        'project_id' => $project->id,
+        'assigned_to' => $user->id,
+        'title' => 'Original',
+    ]);
 
-    $this->patchJson("/api/tasks/{$task->id}",['title' => 'Test'])->assertOk();
-    assertDatabaseHas('tasks', ['title'=>'Test','assigned_to'=>$user->id]);
+    $this->patchJson("/api/tasks/{$task->id}", ['status' => 'completed'])->assertOk();
+
+    assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'status' => 'completed',
+        'title' => 'Original',
+    ]);
 });
 
 it('unknown user is not allowed to edit task', function () {
@@ -127,6 +136,18 @@ it('owner can delete task', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
     $task = Task::factory()->create(['project_id' => $project->id]);
+
+    $this->deleteJson("/api/tasks/{$task->id}")->assertNoContent();
+    assertDatabaseCount('tasks',0);
+});
+
+it('creator can delete task', function () {
+    $user = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->users()->attach($user);
+    actingAs($user);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = Task::factory()->create(['project_id' => $project->id,'created_by' => $user->id]);
 
     $this->deleteJson("/api/tasks/{$task->id}")->assertNoContent();
     assertDatabaseCount('tasks',0);

@@ -20,7 +20,32 @@ class TaskController extends Controller
     public function index(Request $request, Project $project)
     {
         Gate::authorize('view', $project);
-        $response = $project->tasks()->get();
+        // for filtering
+        $request->validate([
+            'status' => ['sometimes', Rule::enum(TaskStatus::class)],
+            'priority' =>[ 'sometimes', Rule::enum(TaskPriority::class)],
+            'sort' => ['sometimes', Rule::in([
+                'due_date', '-due_date',
+                'created_at', '-created_at',
+                'title', '-title',
+            ])],
+        ]);
+
+        $response = $project->tasks()
+            ->when($request->query('status'), function ($query, $status) {
+                    return $query->where('status', $status);
+            })
+            ->when($request->query('priority'), function ($query, $priority) {
+                return $query->where('priority', $priority);
+            })
+            ->when($request->query('sort'), function ($query, $sort) {
+                $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
+                $column = ltrim($sort, '-');
+
+                $query->orderBy($column, $direction);
+            })->get();
+
+
         return response()->json([
             'tasks' => TaskResource::collection($response)
         ]);
