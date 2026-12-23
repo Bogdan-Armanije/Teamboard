@@ -97,7 +97,7 @@ it('team owner can delete any comment', function () {
     actingAs($user);
     $project = Project::factory()->create(['team_id' => $team->id]);
     $task = Task::factory()->create(['project_id' => $project->id, 'priority' => 'low', 'created_by' => $user2->id ]);
-    $comment = Comment::factory()->create(['task_id' => $task->id, 'user_id' => $user->id]);
+    $comment = Comment::factory()->create(['task_id' => $task->id, 'user_id' => $user2->id]);
 
     $this->deleteJson("/api/comments/{$comment->id}")->assertNoContent();
 });

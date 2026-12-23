@@ -7,6 +7,7 @@ use App\Enum\TaskStatus;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
+use App\Notifications\TaskAssigned;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -67,6 +68,10 @@ class TaskController extends Controller
             ...$validated,
            'created_by' => auth()->user()->id,
         ]);
+
+        if($task->assigned_to) {
+            $task->assignee->notify(new TaskAssigned($task));
+        }
 
        return response()->json([
            'task' => (new TaskResource($task)),
