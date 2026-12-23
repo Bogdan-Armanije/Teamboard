@@ -7,6 +7,7 @@ use App\Enum\TaskStatus;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use App\Notifications\TaskAssigned;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,6 +16,13 @@ use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
+
+    private function notifyAssignee(Task $task, User $actor): void
+    {
+        if ($task->assigned_to && $task->assigned_to !== $actor->id) {
+            $task->assignee->notify(new TaskAssigned($task));
+        }
+    }
 
     private function filterRules(): array
     {
@@ -69,9 +77,8 @@ class TaskController extends Controller
            'created_by' => auth()->user()->id,
         ]);
 
-        if($task->assigned_to) {
-            $task->assignee->notify(new TaskAssigned($task));
-        }
+
+        $this->notifyAssignee($task, $request->user());
 
        return response()->json([
            'task' => (new TaskResource($task)),
@@ -108,6 +115,11 @@ class TaskController extends Controller
         }
 
         $task->update($validated);
+
+        if($task->wasChanged('assigned_to')){
+            $this->notifyAssignee($task, $request->user());
+        }
+
         return response()->json([
             'task' => new TaskResource($task)
         ]);
