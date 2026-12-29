@@ -20,5 +20,20 @@ services:
         volumes:
             - mysql-data:/var/lib/mysql
 
+    mailpit:
+        image: axllent/mailpit:v1.35
+        ports:
+            - "8025:8025"
+
+    worker:
+        build: .
+        command: php artisan queue:work
+        volumes:
+            - .:/var/www/html
+        depends_on:
+            - mysql
+            - mailpit
+        restart: unless-stopped
+
 volumes:
     mysql-data:
