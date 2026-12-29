@@ -26,18 +26,18 @@ Route::patch('/teams/{team}', [TeamController::class, 'update'])->middleware('au
 Route::delete('/teams/{team}', [TeamController::class, 'destroy'])->middleware('auth:sanctum');
 Route::patch('/teams/{team}/owner', [TeamController::class, 'changeOwnership'])->middleware('auth:sanctum');
 
-Route::post('/teams/{team}/members',[TeamMemberController::class,'store'])->middleware('auth:sanctum');
+Route::post('/teams/{team}/members', [TeamMemberController::class, 'store'])->middleware('auth:sanctum');
 Route::get('/teams/{team}/members', [TeamMemberController::class, 'index'])->middleware('auth:sanctum');
 Route::delete('teams/{team}/members/{user}', [TeamMemberController::class, 'destroy'])->middleware('auth:sanctum');
 
 Route::get('/teams/{team}/projects', [ProjectController::class, 'index'])->middleware('auth:sanctum');
-Route::post('/teams/{team}/projects',[ProjectController::class,'store'])->middleware('auth:sanctum');
+Route::post('/teams/{team}/projects', [ProjectController::class, 'store'])->middleware('auth:sanctum');
 Route::get('/projects/{project}', [ProjectController::class, 'show'])->middleware('auth:sanctum');
 Route::patch('/projects/{project}', [ProjectController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->middleware('auth:sanctum');
 
 Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->middleware('auth:sanctum');
-Route::post('/projects/{project}/tasks',[TaskController::class,'store'])->middleware('auth:sanctum');
+Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->middleware('auth:sanctum');
 Route::get('/tasks/{task}', [TaskController::class, 'show'])->middleware('auth:sanctum');
 Route::patch('/tasks/{task}', [TaskController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->middleware('auth:sanctum');

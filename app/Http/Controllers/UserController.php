@@ -7,9 +7,10 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-
-    public function me(request $request){
+    public function me(Request $request)
+    {
         $user = $request->user();
+
         return (new UserResource($user))->response()->setStatusCode(200);
     }
 

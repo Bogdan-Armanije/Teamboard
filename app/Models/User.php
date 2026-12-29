@@ -18,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -33,20 +33,23 @@ class User extends Authenticatable
         ];
     }
 
-    public function teams(): BelongsToMany {
+    public function teams(): BelongsToMany
+    {
         return $this->belongsToMany(Team::class)->withTimestamps();
     }
 
-    public function assignedTasks(): HasMany {
-        return $this->hasMany(Task::class,'assigned_to');
+    public function assignedTasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'assigned_to');
     }
 
-    public function comments(): HasMany {
+    public function comments(): HasMany
+    {
         return $this->hasMany(Comment::class);
     }
 
-    public function ownTeams(): HasMany {
-        return $this->hasMany(Team::class,'owner_id');
+    public function ownTeams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'owner_id');
     }
-
 }

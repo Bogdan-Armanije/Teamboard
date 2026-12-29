@@ -2,11 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Models\Task;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Models\Task;
 
 class TaskAssigned extends Notification implements ShouldQueue
 {
@@ -36,10 +36,10 @@ class TaskAssigned extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->greeting('Hello there' . $notifiable->name)
+            ->greeting('Hello there'.$notifiable->name)
             ->subject('Dodeljen ti je novi task')
-            ->line('Dodeljen ti je task: ' . $this->task->title)
-            ->line('Rok: ' . ($this->task->due_date?->format('d.m.Y') ?? 'bez roka'));
+            ->line('Dodeljen ti je task: '.$this->task->title)
+            ->line('Rok: '.($this->task->due_date?->format('d.m.Y') ?? 'bez roka'));
     }
 
     /**

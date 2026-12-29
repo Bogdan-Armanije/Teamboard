@@ -15,12 +15,13 @@ class ProjectController extends Controller
      */
     public function index(Team $team, Request $request)
     {
-        Gate::authorize('view',$team);
+        Gate::authorize('view', $team);
 
         $response = $team->projects()->get();
+
         return response()->json([
-           'projects' => ProjectResource::collection($response)
-        ],200);
+            'projects' => ProjectResource::collection($response),
+        ], 200);
     }
 
     /**
@@ -31,8 +32,8 @@ class ProjectController extends Controller
         Gate::authorize('view', $team);
 
         $validated = $request->validate([
-            'name' => ['required','string','max:255','min:3'],
-            'description' => ['nullable','string','max:1000'],
+            'name' => ['required', 'string', 'max:255', 'min:3'],
+            'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $project = $team->projects()->create([
@@ -42,7 +43,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'project' => new ProjectResource($project),
-        ],201);
+        ], 201);
 
     }
 
@@ -51,11 +52,11 @@ class ProjectController extends Controller
      */
     public function show(Project $project)
     {
-        Gate::authorize('view',$project);
+        Gate::authorize('view', $project);
 
         return response()->json([
             'project' => new ProjectResource($project),
-        ],200);
+        ], 200);
     }
 
     /**
@@ -63,25 +64,26 @@ class ProjectController extends Controller
      */
     public function update(Request $request, Project $project)
     {
-        Gate::authorize('update',$project);
+        Gate::authorize('update', $project);
 
         $validated = $request->validate([
-            'name' => ['required','string','max:255','min:3'],
-            'description' => ['nullable','string','max:1000'],
+            'name' => ['required', 'string', 'max:255', 'min:3'],
+            'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
-       $project->update($validated);
+        $project->update($validated);
+
         return response()->json([
             'project' => new ProjectResource($project),
-        ],200);
+        ], 200);
     }
-
 
     public function destroy(Project $project)
     {
-        Gate::authorize('update',$project);
+        Gate::authorize('update', $project);
 
         $project->delete();
+
         return response()->noContent();
     }
 }

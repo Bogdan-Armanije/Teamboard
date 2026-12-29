@@ -6,13 +6,11 @@ use App\Http\Resources\UserResource;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class TeamMemberController extends Controller
 {
-
     public function index(Team $team)
     {
         Gate::authorize('view', $team);
@@ -23,16 +21,15 @@ class TeamMemberController extends Controller
         ]);
     }
 
-
     public function store(Request $request, Team $team)
     {
-        Gate::authorize('update',$team);
+        Gate::authorize('update', $team);
 
         $validatedData = $request->validate([
-            'email' => ['email', 'required', "exists:users,email"],
+            'email' => ['email', 'required', 'exists:users,email'],
         ]);
 
-        $newUser = User::where('email',$validatedData['email'])->first();
+        $newUser = User::where('email', $validatedData['email'])->first();
 
         if ($team->users()->where('user_id', $newUser->id)->exists()) {
             throw ValidationException::withMessages([
@@ -47,18 +44,18 @@ class TeamMemberController extends Controller
         ], 201);
     }
 
-    public function destroy(Team $team,User $user)
+    public function destroy(Team $team, User $user)
     {
-        Gate::authorize('deleteUser',[$team, $user]);
-        if( $team->owner_id === $user->id ){
+        Gate::authorize('deleteUser', [$team, $user]);
+        if ($team->owner_id === $user->id) {
             throw ValidationException::withMessages([
-                'message' => "You can't delete owner"
+                'message' => "You can't delete owner",
             ])->status(422);
         }
 
-        if($team->users()->where('user_id', $user->id)->doesntExist()){
+        if ($team->users()->where('user_id', $user->id)->doesntExist()) {
             throw ValidationException::withMessages([
-                'message' => "User doesn't exist"
+                'message' => "User doesn't exist",
             ])->status(404);
         }
 
@@ -66,7 +63,4 @@ class TeamMemberController extends Controller
 
         return response()->noContent();
     }
-
-
-
 }

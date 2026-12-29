@@ -1,5 +1,7 @@
 <?php
 
+use App\Enum\TaskPriority;
+use App\Enum\TaskStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,8 +20,8 @@ return new class extends Migration
             $table->foreignId('assigned_to')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('status')->default(\App\Enum\TaskStatus::Todo->value);
-            $table->string('priority')->default(\App\Enum\TaskPriority::Low->value);
+            $table->string('status')->default(TaskStatus::Todo->value);
+            $table->string('priority')->default(TaskPriority::Low->value);
             $table->date('due_date')->nullable();
             $table->timestamps();
         });

@@ -16,7 +16,6 @@ use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
-
     private function notifyAssignee(Task $task, User $actor): void
     {
         if ($task->assigned_to && $task->assigned_to !== $actor->id) {
@@ -42,13 +41,12 @@ class TaskController extends Controller
     {
         Gate::authorize('view', $project);
 
-       $filters = $request->validate($this->filterRules());
+        $filters = $request->validate($this->filterRules());
 
         $response = $project->tasks()
             ->filter($filters)
             ->paginate($request->integer('per_page', 20))
             ->withQueryString();
-
 
         return TaskResource::collection($response);
     }
@@ -57,12 +55,12 @@ class TaskController extends Controller
     {
         Gate::authorize('view', $project);
         $validated = $request->validate([
-            'title' => ['required','string','max:255','min:3'],
-            'description' => ['nullable','string','max:1000'],
+            'title' => ['required', 'string', 'max:255', 'min:3'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['sometimes', Rule::enum(TaskStatus::class)],
             'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
-            'due_date' => ['nullable', 'date','after_or_equal:today'],
-            'assigned_to' => ['nullable','integer','exists:users,id'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         if (isset($validated['assigned_to'])
@@ -72,39 +70,37 @@ class TaskController extends Controller
             ]);
         }
 
-       $task = $project->tasks()->create([
+        $task = $project->tasks()->create([
             ...$validated,
-           'created_by' => auth()->user()->id,
+            'created_by' => auth()->user()->id,
         ]);
-
 
         $this->notifyAssignee($task, $request->user());
 
-       return response()->json([
-           'task' => (new TaskResource($task)),
-       ],201);
+        return response()->json([
+            'task' => (new TaskResource($task)),
+        ], 201);
     }
-
 
     public function show(Task $task)
     {
         Gate::authorize('view', $task);
+
         return response()->json([
-            'task' =>new TaskResource($task)
+            'task' => new TaskResource($task),
         ]);
     }
-
 
     public function update(Request $request, Task $task)
     {
         Gate::authorize('update', $task);
         $validated = $request->validate([
-           'title' => ['sometimes','required','string','max:255','min:3'],
-           'description' => ['nullable','string','max:1000'],
-           'status' => ['sometimes', Rule::enum(TaskStatus::class)],
-           'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
-           'due_date' => ['nullable', 'date','after_or_equal:today'],
-           'assigned_to' => ['nullable','integer','exists:users,id'],
+            'title' => ['sometimes', 'required', 'string', 'max:255', 'min:3'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'status' => ['sometimes', Rule::enum(TaskStatus::class)],
+            'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
+            'due_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         if (isset($validated['assigned_to'])
@@ -116,12 +112,12 @@ class TaskController extends Controller
 
         $task->update($validated);
 
-        if($task->wasChanged('assigned_to')){
+        if ($task->wasChanged('assigned_to')) {
             $this->notifyAssignee($task, $request->user());
         }
 
         return response()->json([
-            'task' => new TaskResource($task)
+            'task' => new TaskResource($task),
         ]);
     }
 
@@ -129,10 +125,12 @@ class TaskController extends Controller
     {
         Gate::authorize('delete', $task);
         $task->delete();
+
         return response()->noContent();
     }
 
-    public function myTasks(Request $request){
+    public function myTasks(Request $request)
+    {
         $filters = $request->validate($this->filterRules());
 
         $pok = $request->user()->assignedTasks()
@@ -142,5 +140,4 @@ class TaskController extends Controller
 
         return TaskResource::collection($pok);
     }
-
 }

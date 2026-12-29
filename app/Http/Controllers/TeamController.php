@@ -9,18 +9,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-
 class TeamController extends Controller
 {
     public function index(Request $request)
     {
-       $teams = $request->user()->teams()->get();
+        $teams = $request->user()->teams()->get();
 
         return response()->json([
             'teams' => TeamResource::collection($teams),
         ]);
     }
-
 
     public function store(Request $request)
     {
@@ -28,12 +26,13 @@ class TeamController extends Controller
             'name' => ['required', 'string', 'max:255', 'min:3'],
         ]);
 
-        $team = DB::transaction(function () use ($request,$validated) {
+        $team = DB::transaction(function () use ($request, $validated) {
             $team = Team::create([
                 'name' => $validated['name'],
                 'owner_id' => $request->user()->id,
             ]);
             $team->users()->attach($request->user()->id);
+
             return $team;
         });
 
@@ -45,11 +44,11 @@ class TeamController extends Controller
     public function show(Team $team)
     {
         Gate::authorize('view', $team);
+
         return response()->json([
             'team' => new TeamResource($team),
         ])->setStatusCode(200);
     }
-
 
     public function update(Request $request, Team $team)
     {
@@ -65,7 +64,6 @@ class TeamController extends Controller
         ])->setStatusCode(200);
     }
 
-
     public function destroy(Team $team)
     {
         Gate::authorize('delete', $team);
@@ -73,7 +71,8 @@ class TeamController extends Controller
             $team->users()->detach();
             $team->delete();
         });
-        return response()->json([],204);
+
+        return response()->json([], 204);
     }
 
     public function changeOwnership(Request $request, Team $team)
@@ -104,7 +103,4 @@ class TeamController extends Controller
             'team' => new TeamResource($team),
         ]);
     }
-
-
-
 }

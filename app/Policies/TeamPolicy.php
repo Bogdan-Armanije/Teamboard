@@ -4,11 +4,9 @@ namespace App\Policies;
 
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TeamPolicy
 {
-
     public function viewAny(User $user): bool
     {
         return false;
@@ -41,6 +39,4 @@ class TeamPolicy
     {
         return $team->owner_id === $user->id || $user->id === $member->id;
     }
-
-
 }

@@ -8,5 +8,4 @@ enum TaskPriority: string
     case Medium = 'medium';
     case High = 'high';
 
-
 }

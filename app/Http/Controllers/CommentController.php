@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
-
     public function index(Request $request, Task $task)
     {
         Gate::authorize('view', $task);
@@ -20,12 +19,11 @@ class CommentController extends Controller
 
     }
 
-
     public function store(Request $request, Task $task)
     {
         Gate::authorize('view', $task);
         $validate = $request->validate([
-            'body' => ['required', 'string', 'max:1000','min:1'],
+            'body' => ['required', 'string', 'max:1000', 'min:1'],
         ]);
         $comment = $task->comments()->create([
             ...$validate,
@@ -35,15 +33,14 @@ class CommentController extends Controller
 
         return response()->json([
             'comment' => new CommentResource($comment),
-        ],201);
+        ], 201);
     }
-
 
     public function update(Request $request, Comment $comment)
     {
         Gate::authorize('update', $comment);
         $validate = $request->validate([
-            'body' => ['required', 'string', 'max:1000','min:1'],
+            'body' => ['required', 'string', 'max:1000', 'min:1'],
         ]);
         $comment->update($validate);
         $comment->load('user');
@@ -53,11 +50,11 @@ class CommentController extends Controller
         ]);
     }
 
-
     public function destroy(Comment $comment)
     {
         Gate::authorize('delete', $comment);
         $comment->delete();
+
         return response()->noContent();
     }
 }

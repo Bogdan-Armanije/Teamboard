@@ -21,9 +21,7 @@ class DatabaseSeeder extends Seeder
 
         $users = User::factory()->count(6)->create();
 
-
         $this->seedTeam($me, $users->random(3));
-
 
         $this->seedTeam($users[0], $users->slice(1)->random(2)->push($me));
     }
@@ -59,7 +57,4 @@ class DatabaseSeeder extends Seeder
             }
         }
     }
-
-
-
 }
