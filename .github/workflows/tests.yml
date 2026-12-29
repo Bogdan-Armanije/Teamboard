@@ -1,0 +1,19 @@
+name: Tests
+
+on: push
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+
+      - run: composer install
+      - run: cp .env.example .env
+      - run: php artisan key:generate
+      - run: php artisan test
